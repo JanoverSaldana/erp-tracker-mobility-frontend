@@ -6,6 +6,15 @@ export default {
 
   name: 'Sidebar-tracker-mobility',
 
+  props: {
+    isOpen: {
+      type: Boolean,
+      default: false
+    }
+  },
+
+  emits: ['close', 'navigate'],
+
   data() {
     return {
       drawer: true,
@@ -42,6 +51,17 @@ export default {
     }
   },
 
+  methods: {
+    closeSidebar() {
+      this.$emit('close');
+    },
+
+    handleNavigate() {
+      // Emitir evento para cerrar el sidebar cuando se navega
+      this.$emit('navigate');
+    }
+  },
+
   created() {
     console.log('Sidebar creado de manera exitosa');
   }
@@ -52,14 +72,29 @@ export default {
 </script>
 
 <template>
-  <div class="sidebar-fixed">
+  <!-- Overlay oscuro cuando el sidebar está abierto -->
+  <div 
+    v-if="isOpen" 
+    class="sidebar-overlay"
+    @click="closeSidebar"
+  ></div>
+
+  <!-- Sidebar desplegable -->
+  <div class="sidebar-fixed" :class="{ 'sidebar-open': isOpen }">
     <aside class="sidebar-tracker">
-      <!-- Header del sidebar -->
+      <!-- Header del sidebar con botón de cerrar -->
       <div class="sidebar-header">
         <div class="sidebar-brand">
           <i class="pi pi-mobile brand-icon"></i>
           <h3 class="brand-title">Tracker Mobility</h3>
         </div>
+        <button 
+          class="close-button"
+          @click="closeSidebar"
+          aria-label="Cerrar menú"
+        >
+          <i class="pi pi-times"></i>
+        </button>
       </div>
 
       <!-- Contenido del sidebar -->
@@ -74,6 +109,7 @@ export default {
               <router-link
                 :to="item.to"
                 class="sidebar-link"
+                @click="handleNavigate"
               >
                 <i :class="item.icon" class="sidebar-icon"></i>
                 <span class="sidebar-label">{{ item.label }}</span>
@@ -89,13 +125,40 @@ export default {
 <style scoped>
 /* Usar colores corporativos desde style.css global */
 
+/* Overlay oscuro detrás del sidebar */
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .sidebar-fixed {
   position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
-  z-index: 100;
-  width: 260px;
+  z-index: 999;
+  width: 280px;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-fixed.sidebar-open {
+  transform: translateX(0);
 }
 
 .sidebar-tracker {
@@ -109,19 +172,20 @@ export default {
 }
 
 .sidebar-header {
-  padding: 1.5rem 1rem;
+  padding: 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
   background: var(--color-primary);
   min-height: 70px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  width: 100%;
+  flex: 1;
 }
 
 .brand-icon {
@@ -137,6 +201,31 @@ export default {
   margin: 0;
   line-height: 1.2;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.close-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.2rem;
+}
+
+.close-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.close-button:active {
+  transform: scale(0.95);
 }
 
 .sidebar-content {
@@ -195,7 +284,23 @@ export default {
   letter-spacing: 0.025em;
 }
 
+/* Scrollbar personalizado para el sidebar */
+.sidebar-content::-webkit-scrollbar {
+  width: 6px;
+}
 
+.sidebar-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
 
 /* Responsive design */
 @media (max-width: 1024px) {
@@ -206,7 +311,7 @@ export default {
 
 @media (max-width: 768px) {
   .sidebar-fixed {
-    width: 240px;
+    width: 280px;
   }
   
   .sidebar-link {
@@ -220,7 +325,7 @@ export default {
 
 @media (max-width: 480px) {
   .sidebar-fixed {
-    width: 220px;
+    width: 260px;
   }
   
   .brand-title {

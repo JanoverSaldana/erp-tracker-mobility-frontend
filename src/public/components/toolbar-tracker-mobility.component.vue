@@ -8,6 +8,8 @@ export default {
   // 🔧 Usar el mixin para notificaciones
   mixins: [NotificationMixin],
 
+  emits: ['toggle-sidebar'],
+
   data() {
     return {
       title: 'Tracker Mobility',
@@ -17,6 +19,24 @@ export default {
   },
 
   computed: {
+    // Items de navegación (antes estaban en el sidebar)
+    navigationItems() {
+      return [
+        { role: 'COMPANY_EMPLOYEE', label: 'Nueva Solicitud', icon: 'pi pi-plus-circle', to: `/tracker-mobility/applicant-company/management-request-form` },
+        { role: 'COMPANY_EMPLOYEE', label: 'Mis Órdenes', icon: 'pi pi-file-edit', to: `/tracker-mobility/applicant-company/my-service-orders` },
+        { role: 'ADMIN', label: 'Dashboard', icon: 'pi pi-chart-line', to: `/tracker-mobility/admin/dashboard` },
+        { role: 'ADMIN', label: 'Órdenes', icon: 'pi pi-file-edit', to: `/tracker-mobility/admin/service-orders` },
+        { role: 'ADMIN', label: 'Verificadores', icon: 'pi pi-users', to: `/tracker-mobility/admin/verifiers` },
+        { role: 'ADMIN', label: 'Reportes', icon: 'pi pi-chart-bar', to: `/tracker-mobility/admin/verification-reports` },
+        { role: 'ADMIN', label: 'Clientes', icon: 'pi pi-user', to: `/tracker-mobility/admin/clients` },
+      ];
+    },
+
+    filteredNavigationItems() {
+      if (!this.currentUser.isSignedIn) return [];
+      return this.navigationItems.filter(i => i.role === this.currentUser.role);
+    },
+
     userMenuItems() {
       return [
         {
@@ -42,6 +62,9 @@ export default {
   },
 
   methods: {
+    toggleSidebar() {
+      this.$emit('toggle-sidebar');
+    },
     // ============================================================================  
     // MÉTODOS DE MENÚ DE USUARIO
     // ============================================================================
@@ -200,13 +223,30 @@ export default {
 </script>
 
 <template>
-
-
   <header class="bg-primary-custom sticky top-0 z-5 w-full h-4rem flex align-items-center shadow-2">
-    <div class="px-3 flex align-items-center justify-content-between w-full">
+    <div class="px-3 flex align-items-center justify-content-between w-full gap-4">
+    
+      <!-- Botón hamburguesa para abrir sidebar -->
+      <button 
+        v-if="currentUser.isSignedIn"
+        class="hamburger-button flex-shrink-0"
+        @click="toggleSidebar"
+        aria-label="Abrir menú"
+      >
+        <i class="pi pi-bars"></i>
+      </button>
+
+      <!-- Logo y marca -->
+      <div class="flex align-items-center gap-2 flex-shrink-0">
+        <i class="pi pi-mobile text-white text-2xl"></i>
+        <h3 class="text-white font-bold text-lg m-0 hidden md:block">Tracker Mobility</h3>
+      </div>
+
+      <!-- Espacio flexible -->
+      <div class="flex-1"></div>
     
       <!-- Menú de usuario -->
-      <div class="w-full relative flex align-items-end justify-content-end " v-if="currentUser.isSignedIn" ref="userMenuContainer">
+      <div class="relative flex align-items-center flex-shrink-0" v-if="currentUser.isSignedIn" ref="userMenuContainer">
         <div
           class="flex align-items-center gap-3 p-2 px-3 cursor-pointer border-round-lg transition-all-300 hover:shadow-3 user-menu-trigger"
           @click.stop="toggleUserMenu($event)"
@@ -214,7 +254,7 @@ export default {
           <div class="w-2rem h-2rem bg-white-alpha-20 border-circle flex align-items-center justify-content-center">
             <i class="pi pi-user text-white text-sm"></i>
           </div>
-          <div class="flex flex-column align-items-start user-info">
+          <div class="flex flex-column align-items-start user-info hidden md:flex">
             <span class="text-white font-semibold text-sm line-height-1 white-space-nowrap overflow-hidden text-overflow-ellipsis" style="max-width: 120px;">
               {{ currentUser.username }}
             </span>
@@ -273,7 +313,33 @@ export default {
   background-color: var(--color-primary) !important;
 }
 
-/* Hover effect personalizado para el trigger del menú */
+/* Estilos para el botón hamburguesa */
+.hamburger-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.25rem;
+}
+
+.hamburger-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.hamburger-button:active {
+  transform: scale(0.95);
+}
+
+/* Hover effect personalizado para el trigger del menú de usuario */
 .user-menu-trigger {
   background: rgba(255, 255, 255, 0.1) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
@@ -374,10 +440,6 @@ export default {
 }
 
 @media (max-width: 480px) {
-  .user-info {
-    display: none !important; /* Ocultar texto en pantallas muy pequeñas */
-  }
-  
   .user-dropdown-menu {
     min-width: 240px !important;
     max-width: calc(100vw - 10px) !important;

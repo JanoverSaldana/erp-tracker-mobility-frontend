@@ -10,6 +10,24 @@ export default {
     ToolbarTrackerMobility
   },
 
+  data() {
+    return {
+      isSidebarOpen: false
+    }
+  },
+
+  methods: {
+    toggleSidebar() {
+      this.isSidebarOpen = !this.isSidebarOpen;
+      console.log('[LAYOUT] Sidebar toggled:', this.isSidebarOpen);
+    },
+
+    closeSidebar() {
+      this.isSidebarOpen = false;
+      console.log('[LAYOUT] Sidebar closed');
+    }
+  },
+
   created() {
     console.log('Layout creado de manera exitosa');
   }
@@ -18,13 +36,17 @@ export default {
 
 <template>
   <div class="layout-container">
-    <!-- Sidebar fijo a la izquierda -->
-    <SidebarTrackerMobility />
+    <!-- Sidebar desplegable -->
+    <SidebarTrackerMobility 
+      :isOpen="isSidebarOpen"
+      @close="closeSidebar"
+      @navigate="closeSidebar"
+    />
 
     <!-- Contenedor principal que incluye toolbar y contenido -->
     <div class="main-content">
       <!-- Toolbar fijo en la parte superior -->
-      <ToolbarTrackerMobility />
+      <ToolbarTrackerMobility @toggle-sidebar="toggleSidebar" />
 
       <!-- Área de contenido principal donde se renderizarán las rutas -->
       <main class="content-area">
@@ -46,8 +68,8 @@ export default {
   flex: 1;
   display: flex;
   flex-direction: column;
-  margin-left: 260px; /* Ancho del sidebar */
   height: 100vh;
+  width: 100%;
 }
 
 .content-area {
@@ -57,12 +79,5 @@ export default {
   display: flex;
   flex-direction: column;
   transition: background-color 0.2s ease;
-}
-
-/* Responsive design para pantallas pequeñas */
-@media (max-width: 768px) {
-  .main-content {
-    margin-left: 0;
-  }
 }
 </style>
